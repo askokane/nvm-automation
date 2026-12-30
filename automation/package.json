@@ -1,0 +1,10 @@
+{
+  "name": "nvm-publisher",
+  "private": true,
+  "scripts": {
+    "test": "node --test test.mjs processing.test.mjs http.test.mjs preview.test.mjs zernio.test.mjs draft.test.mjs",
+    "start": "node server.mjs",
+    "preflight": "node check.mjs"
+  }
+}
+
