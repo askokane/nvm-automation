@@ -1,0 +1,25 @@
+# Local runtimes, credentials, account state and generated content
+/tools/
+/.obsidian/
+/W*.md
+node_modules/
+.env*
+!automation/.env.example
+*.sqlite*
+*.log
+*.pem
+*.key
+client_secret*.json
+*.mp4
+*.mp3
+*.mov
+*.png
+*.jpg
+*.jpeg
+*.zip
+*.exe
+*.dll
+/automation/brand.*.json
+!/automation/brand.example.json
+/Publish NVM.cmd
+/publish-local.mjs
