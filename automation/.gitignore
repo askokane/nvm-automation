@@ -1,0 +1,6 @@
+*.sqlite*
+media/
+previews/
+drafts/
+.env*
+!.env.example
