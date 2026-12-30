@@ -5,11 +5,11 @@
 ## Start a local dry run
 
 1. From PowerShell in the repository root, generate a worker key with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`. Save it as `WORKER_KEY` in `automation/.env`. Keep `MODE=dry`, `PORT=8787` and `BRAND_FILE=brand.example.json`.
-2. Run `Setup NVM.cmd` once. It downloads Node 24, checks the archive checksum and installs n8n under `tools`. Allow network access to Node.js and npm.
-3. Open `Start worker.cmd` and `Start n8n.cmd`. Leave both windows running. Check that the worker reports dry mode.
-4. Open [local n8n](http://localhost:5678) and finish account setup. Run `Connect NVM.cmd` once. It imports [nvm.json](nvm.json) and creates two Header Auth credentials in the local n8n database.
+2. Run `launchers/n8n/Setup NVM.cmd` once. It downloads Node 24, checks the archive checksum and installs n8n under `tools`. Allow network access to Node.js and npm.
+3. Open `launchers/n8n/Start worker.cmd` and `launchers/n8n/Start n8n.cmd`. Leave both windows running. Check that the worker reports dry mode.
+4. Open [local n8n](http://localhost:5678) and finish account setup. Run `launchers/n8n/Connect NVM.cmd` once. It imports [nvm.json](nvm.json) and creates two Header Auth credentials in the local n8n database.
 5. Refresh n8n. Open **NVM Drive publishing** and click **Publish** to activate the webhooks and schedule.
-6. Run `Test NVM.cmd`. Expect **Passed. Instagram post simulated.** The scheduler advances one stage every ten seconds. Allow about 90 seconds with an empty queue.
+6. Run `launchers/n8n/Test NVM.cmd`. Expect **Passed. Instagram post simulated.** The scheduler advances one stage every ten seconds. Allow about 90 seconds with an empty queue.
 
 For subsequent sessions, start both services again. Keep `.env.connect` private. It holds the caller key and credential references. If you change the worker key, update the NVM Worker credential too.
 
