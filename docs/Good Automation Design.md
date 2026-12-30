@@ -181,4 +181,3 @@ These would be designs of the automation that would help the client post content
                           v
                  Scheduled Distribution
 ```
-

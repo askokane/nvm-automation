@@ -1,44 +1,105 @@
 # NVM Automation
 
-Turn an MP4, JPEG or PNG in Google Drive into a local preview or an unpublished Instagram draft. A separate n8n workflow handles authenticated submissions, scheduled processing and job status checks.
+Watch a Google Drive folder for videos and images, preview them on Windows, and optionally send them to Zernio as unpublished Instagram drafts.
 
-## Choose a workflow
+| Goal | Run from the project folder | Result |
+| --- | --- | --- |
+| Check your media | `Watch Drive.cmd` | Local thumbnails, video conversion and simulated posts |
+| Prepare Instagram drafts | `Watch Instagram Drafts.cmd` | Real uploads to Zernio and unpublished drafts |
+| Process webhook submissions | [Optional n8n setup](automation/README.md) | A separate worker with a queue and status checks |
 
-| Windows launcher | What it does |
-| --- | --- |
-| Watch Drive.cmd | Reads Drive, converts media locally and simulates selected destinations. |
-| Watch Instagram Drafts.cmd | Uploads eligible files to Zernio and creates real Instagram drafts. |
-| Start worker.cmd and Start n8n.cmd | Runs the HTTP worker and n8n. Keep the worker in dry mode for tests. |
+**Start with a local preview.** Neither Drive watcher requires n8n, OpenAI or Telegram.
 
-**The draft launcher uploads real media even with MODE=dry.** Only use a trusted folder. The hosting service gives uploaded media a public URL. No launcher needs to publish a public post to test drafting.
+## 1. Install the Windows tools
 
-## Get started on Windows
-
-1. Install Node.js 24 or 26 with npm. Run the following commands from the repository root in PowerShell.
+Install [Git for Windows](https://git-scm.com/download/win) and [Node.js 24 with npm](https://nodejs.org/en/download). Open a new PowerShell window in the folder where you want to keep the project. Sign in with a GitHub account that has access to this private repository.
 
 ```powershell
-Set-Location automation
-Copy-Item .env.example .env
-node -p "require('node:crypto').randomBytes(32).toString('hex')"
-npm.cmd test
+git clone https://github.com/askokane/nvm-automation.git
+Set-Location nvm-automation
+node --version
+npm.cmd --version
 ```
 
-2. Put the generated value in WORKER_KEY in your private automation/.env. Keep MODE=dry. Install FFmpeg and FFprobe under tools/ffmpeg/bin or set FFMPEG_PATH and FFPROBE_PATH in .env. Real conversion tests require FFmpeg.
-3. Enable the Google Drive API and create a Google desktop OAuth client. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env. Run Connect Drive.cmd, supply the folder URL and authorize read-only access.
-4. Start Watch Drive.cmd. Add a file to the connected folder. Put the following two lines in its Drive description, then open View Previews.cmd.
+Download the [FFmpeg essentials ZIP](https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip). Extract it and copy the folder containing `bin` into `tools` under the repository root. Rename the copied folder to `ffmpeg`. Check both programs from the repository root.
+
+```powershell
+.\tools\ffmpeg\bin\ffmpeg.exe -version
+.\tools\ffmpeg\bin\ffprobe.exe -version
+```
+
+If Windows cannot find an executable, check for an extra folder between `ffmpeg` and `bin`.
+
+## 2. Create your local settings
+
+Run this from the repository root. It preserves an existing settings file.
+
+```powershell
+if (!(Test-Path automation\.env)) {
+    Copy-Item automation\.env.example automation\.env
+}
+notepad automation\.env
+```
+
+Keep `MODE=dry`. Set the two executable paths as shown below. Paths are relative to the `automation` folder. Add the FFprobe line if it is missing.
+
+```dotenv
+MODE=dry
+FFMPEG_PATH=../tools/ffmpeg/bin/ffmpeg.exe
+FFPROBE_PATH=../tools/ffmpeg/bin/ffprobe.exe
+```
+
+Keep the remaining settings in the template. Save the file as `.env`. Keep credentials and generated receipts private.
+
+## 3. Connect Google Drive
+
+1. Select or create a project in [Google Cloud](https://console.cloud.google.com/) and [enable the Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com) in that project.
+2. Configure [Google Auth Platform](https://console.cloud.google.com/auth/branding). For a personal Gmail account, choose **External** and add your email under **Audience → Test users** while in testing.
+3. Open [Clients](https://console.cloud.google.com/auth/clients), create a **Desktop app** client and download the JSON.
+4. Copy the values of `installed.client_id` and `installed.client_secret` to `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `automation/.env`. Save and close the editor.
+5. Create a dedicated folder in Drive. Open it and copy its URL.
+6. Double-click `Connect Drive.cmd` in the repository root. Paste the URL and choose the Google account with access to that folder.
+
+The consent screen requests read-only access across Drive. The watcher processes direct children of the selected folder. Wait for **Drive connected. Folder verified.** The connector saves the folder ID and refresh token automatically.
+
+## 4. Preview one file
+
+Double-click `Watch Drive.cmd` and leave the window open. Upload an MP4, JPEG or PNG up to 100 MB directly into the folder. The watcher scans existing and new files every 30 seconds. A large video may take longer to convert.
+
+In Drive, open the file’s **Details → Description** and save these two lines.
 
 ```text
 NVM: instagram
-A quick look inside the studio.
+A first look inside our studio.
 ```
 
-5. For real drafts, stop the preview watcher, run Connect Zernio.cmd and select an Instagram account. Start Watch Instagram Drafts.cmd. It scans existing files too. View Instagram Drafts.cmd opens the local results.
+Open `View Previews.cmd` and refresh the page. Look for a thumbnail, media details and **simulated**. A file without a description gets a preview while it waits for a caption and destinations.
 
-## Architecture and operations
+For a video preview you can use `NVM: instagram, tiktok, youtube`. The filename supplies the YouTube title. Images support Instagram only. Stop the watcher with **Ctrl+C**.
 
-The watchers poll Drive independently of n8n. SQLite stores checkpoints and retry history. FFmpeg converts video and FFprobe inspects it. The draft path checks the destination, caption and source checksum before uploading, then reads back the draft. Keep receipts and databases between restarts.
+## 5. Optionally create real Instagram drafts
 
-For n8n, Setup NVM.cmd downloads a separate Node 24 runtime and n8n through npm. Start the worker and n8n, finish local account setup, then use Connect NVM.cmd to import [the workflow](automation/nvm.json). See the [operations guide](automation/README.md) for tests, limitations and recovery.
+**This step uploads media even with MODE=dry.** Zernio hosts uploaded media at a public URL. Anyone who can edit this folder can trigger an upload. Review existing files and restrict the folder to trusted contributors before starting.
 
-Drive and Zernio require network access. OpenAI caption generation and Telegram alerts are optional worker integrations. Tests use mocked services and local media. Local credentials, databases, downloaded binaries and media are excluded from Git.
+1. Connect Instagram in [Zernio](https://zernio.com/) and create an API key with access to the intended profile and permission to create posts.
+2. Run `Connect Zernio.cmd`. Paste the key into the hidden prompt, select the Instagram account and type `YES` to save.
+3. Stop the preview watcher. Run `Watch Instagram Drafts.cmd` and leave it open.
+4. Use the exact first line `NVM: instagram` followed by a caption on the next line. The watcher also checks previously uploaded files.
+5. Open `View Instagram Drafts.cmd` and confirm **Instagram draft verified**. Check the draft in Zernio before publishing it manually.
 
+Keep `automation/drafts` across restarts. Its receipts prevent duplicate drafts for the same account and media. Edit an existing draft directly in Zernio if you change the caption.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Google reports `org_internal` | Use an account in the permitted organization or review the OAuth audience in the project that issued the client. |
+| Google reports a disabled API | Enable Drive API in that same project, then run `Connect Drive.cmd` again. |
+| No preview appears | Check the watcher window for scan errors. Verify the folder, file size, format and FFmpeg paths. Subfolders are skipped. |
+| A draft is missing | Check the two-line description, selected account and Drive checksum availability. Review the local report and Zernio before retrying. |
+
+## Development
+
+Run the offline suite from the repository root with `npm.cmd --prefix automation test`. The worker uses built-in Node modules. Media tests require FFmpeg. External services are simulated in the suite.
+
+See the [worker and n8n guide](automation/README.md), [workflow JSON](automation/nvm.json) and [design notes](docs/).

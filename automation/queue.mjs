@@ -89,4 +89,3 @@ export function queue(path, execute) {
     close:()=>{db.close();lock.close()}
   }
 }
-

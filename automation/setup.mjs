@@ -37,4 +37,3 @@ async function setup(){
   console.log('Setup complete. Use Start n8n.cmd and Start worker.cmd.')
 }
 setup().catch(e=>{console.error(e.message,e.cause?.message||'');process.exitCode=1})
-

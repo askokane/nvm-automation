@@ -91,4 +91,3 @@ test('workflow links and authentication',()=>{
  if(connections[n.name])assert.ok(nodes.some(x=>x.name===connections[n.name].main[0][0].node))
  }
 })
-

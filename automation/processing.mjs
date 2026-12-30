@@ -82,4 +82,3 @@ export async function alertFailure(env,j,send=fetch){
   })
   if(!r.ok) throw Error('Notification failed')
 }
-

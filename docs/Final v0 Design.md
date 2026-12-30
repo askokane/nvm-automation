@@ -193,4 +193,3 @@ Standard Google Drive sharing links should not be passed directly to Zernio. The
          |  Post IDs       | Platform Status|
          +----------------------------------+
 ```
-

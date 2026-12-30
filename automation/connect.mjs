@@ -39,4 +39,3 @@ run('import:workflow',workflow)
 const result=find()
 if(!result||result.active)throw Error('Check imported workflow in n8n')
 console.log('Imported inactive workflow: http://localhost:5678/workflow/'+result.id)
-

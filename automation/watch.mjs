@@ -26,4 +26,3 @@ try{
     console.log(JSON.stringify(job.input.name),job.status,job.error||job.report?.status||job.steps[0],job.id)
   }
 }finally{watcher.close()}
-

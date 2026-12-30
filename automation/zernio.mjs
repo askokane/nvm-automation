@@ -45,4 +45,3 @@ export function configure(original,key,accounts,answer){
   }
   return next
 }
-

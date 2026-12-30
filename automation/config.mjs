@@ -24,4 +24,3 @@ export function mediaCheck(env){
     return ['libx264','aac','libmp3lame','mjpeg'].filter(x=>!codecs.includes(' '+x+' ')).map(x=>'Missing FFmpeg encoder '+x)
   }catch{return ['FFmpeg unavailable']}
 }
-

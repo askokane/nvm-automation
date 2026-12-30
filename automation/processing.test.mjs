@@ -55,4 +55,3 @@ test('Telegram limits alerts to job metadata and live failures',async()=>{
  await alertFailure(env,{...j,status:'ready'},send)
  assert.equal(sent,1)
 })
-

@@ -34,4 +34,3 @@ for(let i=0;i<36;i++){
   job=await post('Check job',{id:job.id})
 }
 throw Error('Timed out waiting for the n8n schedule')
-

@@ -43,4 +43,3 @@ Zernio can also pickup on webhooks that can subscribe to certain events, and ini
 All the above information was extracted from the [Zernio documentation](https://docs.zernio.com/) for the API.
 
 We will continue with the automation design process tomorrow. I think I will start with researching a bit into what good automation design looks like. I have been very sloppy in my design for the automations, so this will serve as a good resource.
-

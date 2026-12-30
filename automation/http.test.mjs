@@ -72,4 +72,3 @@ test('pending platforms rotate and eventually pause',async()=>{
   assert.equal(j.status,'paused')
   q.close()
 })
-

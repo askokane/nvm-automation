@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 2830)
-Total output lines: 177
-
 import {execFile} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {createReadStream} from 'node:fs'
@@ -83,7 +80,28 @@ export async function preview(settings,root,call=request,{drafts=false,remote=fe
         if(old.input.fileId!==j.input.fileId||!old.details||old.status!=='done')continue
         const original=join(dir,old.id+'.media')
         try{
-       …330 tokens truncated…nfo.format?.duration)
+          if(!old.input.checksum&&!hashes.has(old.id)){
+            const hash=createHash('sha256')
+            for await(const chunk of createReadStream(original))hash.update(chunk)
+            hashes.set(old.id,hash.digest('hex'))
+          }
+          if((old.input.checksum||hashes.get(old.id))!==j.input.checksum)continue
+          if(old.mime!=='video/mp4'&&j.input.platforms.some(x=>x!=='instagram'))throw Error('Unsupported media or destination')
+          await stat(join(root,old.details.poster))
+          await stat(join(dir,(old.reused||old.id)+'.media'+(old.converted?'.mp4':'')))
+          return {mime:old.mime,converted:old.converted,reused:old.reused||old.id,details:old.details,
+            steps:j.steps.filter(x=>x!=='inspect')}
+        }catch(e){if(e.code!=='ENOENT')throw e}
+      }
+    }
+    if(step==='inspect'){
+      const opts={timeout:60000,windowsHide:true}
+      const format=j.converted?'mov':j.mime==='image/png'?'png_pipe':'jpeg_pipe'
+      const source=['-v','error','-protocol_whitelist','file','-f',format,'-i',file]
+      const {stdout}=await run(probe,[...source,'-show_entries','stream=codec_type,codec_name,width,height:format=duration','-of','json'],opts)
+      const info=JSON.parse(stdout)
+      const video=info.streams.find(s=>s.codec_type==='video')
+      const duration=Number(info.format?.duration)
       if(!video?.width||!video.height||video.width*video.height>40000000)throw Error('Invalid or oversized frame')
       if(j.converted&&(!(duration>0)||video.codec_name!=='h264'))throw Error('Invalid converted video')
       const poster=join(root,j.id+'.jpg')
@@ -156,4 +174,3 @@ export async function preview(settings,root,call=request,{drafts=false,remote=fe
   }
   return {scan,tick:q.tick,close:q.close,render}
 }
-

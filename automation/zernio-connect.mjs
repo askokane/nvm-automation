@@ -28,4 +28,3 @@ try{
   console.error(e instanceof SyntaxError?'Could not parse the response.':e.message)
   process.exitCode=1
 }finally{rl.close()}
-

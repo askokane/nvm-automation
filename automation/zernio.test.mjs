@@ -28,4 +28,3 @@ test('read-only account discovery and explicit selection',async()=>{
 test('Zernio authentication failure does not disclose key',async()=>{
   await assert.rejects(listAccounts('demo',async()=>new Response('',{status:401})),e=>e.message.includes('401')&&!e.message.includes('demo'))
 })
-

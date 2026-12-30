@@ -42,4 +42,3 @@ test('Instagram draft only, lost response, readback and repeat',async t=>{
   assert.equal(uploads,1)
   assert.equal(creates,2)
 })
-
